@@ -4,6 +4,16 @@
 
 [打开 Memora](https://memora-azure-omega.vercel.app/) · [English](README.md) · [本地开发与部署](DEVELOPMENT.md)
 
+[部署方案对比](LOCAL.md) · [内网离线安装](LOCAL.md#离线安装) · [连接 WorkBuddy / Codex](LOCAL.md#连接-workbuddycodex-等本机助手) · [记忆迁移与备份](LOCAL.md#迁移与备份)
+
+## 本地版 Memora Local
+
+1. 下载或克隆仓库，准备好带 venv 和 pip 的 Python 3.12–3.14。macOS 双击 `memora-local.command`，或在 macOS / Linux 终端中运行 `sh memora-local.command`。首次启动需要联网安装依赖。
+2. 打开 http://127.0.0.1:8765 ，展开「连接本机助手」，复制配置。把 `memora-local` 合并到助手的 `mcpServers`，选择 STDIO，保存并重连。
+3. 试着说「使用 memora-local 记住我喜欢简洁的回答」，然后在本地网页核对。关闭终端会停止网页服务，助手仍可独立启动 MCP 进程。
+
+本地版供单人使用，免登录，默认使用项目中的 `data/memory.db` 明文存储，与云端账号独立。也可在启动前设置环境变量 `MEMORA_DB` 指向自选的绝对路径。备份请放在仓库外。只连接可信助手，云端模型可能收到助手读取的记忆。
+
 ## 在网页上管理记忆
 
 1. 用 Google、GitHub 或邮箱链接登录。

@@ -1,8 +1,8 @@
 # Memora V2
 
-Next.js App Router + TypeScript + Supabase Auth / Postgres + MCP Streamable HTTP。一个 Vercel 项目同时提供网页和 /mcp。V1 代码、配置和 SQLite 文件仍在原位置，使用说明见 README-v1.md。两套数据互不连通，V2 不会自动认领旧库记录。
+Next.js App Router + TypeScript + Supabase Auth / Postgres + MCP Streamable HTTP。一个 Vercel 项目同时提供网页和 /mcp。单机 SQLite 版及内网离线安装见 [本地部署指南](LOCAL.md)。两套数据库独立，可手动导入导出 JSON。
 
-## 本地
+## Web 本地开发
 
 使用 Node 22，执行 npm ci 和 npm run dev，访问 http://localhost:3000 。未配置 Supabase 时开发环境提供内存预览，刷新即重置，不连接任何账号。生产环境不会显示示例。npm test 使用本地 PGlite 模拟 auth.uid() 和数据库角色，并测试 MCP HTTP 路由。npm run build 生成生产包。
 

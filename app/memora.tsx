@@ -1,5 +1,6 @@
 "use client";
 import Landing from "./landing";
+import { transfer } from "../lib/transfer.mjs";
 import { useState, useEffect, useRef } from "react";
 import {
   createClient,
@@ -261,6 +262,33 @@ export default function Memora({ home = false }: { home?: boolean }) {
   return <Library key={user?.id} user={user} />;
 }
 function Library({ user }: { user: User | null }) {
+  const picker = useRef<HTMLInputElement>(null);
+  const [moving, setMoving] = useState(false);
+  const [report, reportStatus] = useState("");
+  async function migrate(file: File | null) {
+    if (!db || !user || moving) return;
+    const client = db;
+    const owner = user.id;
+    setMoving(true);
+    reportStatus("正在处理…");
+    const load = async () => {
+      const rows = [];
+      for (;;) {
+        const { data, error } = await client.from("memories")
+          .select("title,content,category").eq("user_id", owner)
+          .order("id").range(rows.length, rows.length + 499);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 500) return rows;
+      }
+    };
+    reportStatus(await transfer(file, "云端 " + user.email, load, async (rows: Record<string,string>[]) => {
+      if ((await client.auth.getUser()).data.user?.id !== owner) throw Error();
+      const { error } = await client.from("memories").insert(rows);
+      if (error) throw error;
+    }));
+    setMoving(false);
+  }
   const email = user?.email;
   const metadata = user?.user_metadata;
   const name =
@@ -516,6 +544,18 @@ function Library({ user }: { user: User | null }) {
             ) : (
               "预览模式未连接账号"
             )}
+            {user && <>
+              <h3>记忆迁移</h3>
+              <p>与本地版互传标题、正文和分类。JSON 文件为明文，请妥善保管。</p>
+              <button disabled={moving} onClick={() => migrate(null)}>导出 JSON</button>{" "}
+              <button disabled={moving} onClick={() => picker.current?.click()}>导入 JSON</button>
+              <input hidden type="file" accept=".json" ref={picker} onChange={e => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) migrate(file);
+              }} />
+              <p role="status">{report}</p>
+            </>}
             <h3>已授权应用</h3>
             {!grants.length && "暂无连接"}
             {grants.map((g) => (

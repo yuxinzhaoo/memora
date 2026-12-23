@@ -1,18 +1,65 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memora · 记忆库</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memora Local · 本地记忆库</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f8fc;color:#24233e;font:15px/1.65 system-ui}header{background:white;border-bottom:1px solid #e9e8f1}nav,main{width:min(1110px,91%);margin:auto}nav,.row,footer{display:flex;align-items:center;gap:12px}nav{height:78px}b.logo{font:bold 27px Georgia;letter-spacing:-1px}i{background:#6755de;color:white;border-radius:12px;width:37px;text-align:center;font:28px/37px Georgia}small,footer{color:#73738c;font-size:13px}nav small{margin-left:auto}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #e4e3ef;border-radius:12px;padding:10px 16px;background:white}button{cursor:pointer;transition:.18s}button:hover{border-color:#8874ee;transform:translateY(-2px)}.primary,.active{background:#6252d9;color:white;border-color:transparent}.hero{margin:36px 0;position:relative;background:linear-gradient(115deg,#eae8ff,#ccc6ff);padding:42px;border-radius:26px;overflow:hidden}.hero svg{position:absolute;right:0;bottom:0;height:100%}.hero div{position:relative}h1{margin:5px 0;font-size:38px}strong{letter-spacing:3px;color:#6554bd;font-size:12px}.row{flex-wrap:wrap}#filters{display:flex;gap:6px;flex-wrap:wrap}#filters button{padding:7px 15px;border-radius:30px}#search{margin-left:auto;width:270px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:18px;margin:22px 0}article{background:white;padding:25px;border:1px solid #e9e8f3;border-radius:19px;cursor:pointer;box-shadow:0 5px 16px #30206e04;overflow-wrap:anywhere}article:hover{border-color:#9887fb;box-shadow:0 8px 25px #4139840d}span{background:#eeeaff;color:#6351bd;font-size:13px;border-radius:8px;padding:5px 10px}article:nth-child(3n+2) span{background:#dcf6ee;color:#267460}article:nth-child(3n) span{background:#ffecde;color:#a45328}h3{margin:20px 0 6px;font-size:19px}p{margin:0 0 20px;color:#606078;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:75px}footer{border-top:1px solid #eeeef5;padding-top:15px;justify-content:space-between}dialog{border:none;border-radius:24px;padding:28px;width:min(480px,94%);color:inherit}dialog::backdrop{background:#19163355;backdrop-filter:blur(5px)}form input,textarea,select{width:100%;margin:5px 0 18px}h2{margin:0 0 18px}#del{margin-right:auto;color:#bf4562}#hint{margin-top:36px}#error{color:#b53752}
 @media(max-width:740px){.hero{padding:24px;margin:22px 0}.hero svg{opacity:.28}nav small{display:none}nav button{margin-left:auto}#search{width:100%}h1{font-size:30px}}
+#connect{margin-top:22px;background:white;border:1px solid #e4e3ef;border-radius:16px;padding:16px 20px}
+#connect summary{cursor:pointer;color:#5944bf;font-weight:600}
+#connect p{display:block;min-height:0;margin:12px 0}
+#configText{font:13px/1.5 monospace;background:#faf9ff}
 </style>
 <header><nav><i>✽</i><b class="logo">Memora</b><small id="status"></small><button class="primary" onclick="edit()">＋ 新建记忆</button></nav></header>
 <main><section class="hero"><svg viewBox="0 0 540 220" fill="none"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fffbe3"/><stop offset="1" stop-color="#ffb598"/></linearGradient></defs>
 <circle cx="343" cy="104" r="73" fill="url(#g)"/><path fill="#aaa2ef" d="M0 220 Q128 80 250 148 T540 68V220"/><path fill="#8779de" d="M90 220 Q210 80 360 160 T560 90V220"/><path fill="#594bbc" d="M180 220 Q360 200 418 155T550 140V220"/><path fill="#392f8c" d="M315 220 Q420 150 550 185V220"/>
 <path stroke="white" d="M90 155C-10 30 510 0 480 75S130 200 90 155Z" opacity=".65"/><g fill="white"><circle cx="133" cy="75" r="5"/><circle cx="460" cy="35" r="3"/><path d="M220 16q1 20 17 21-16 2-17 21-2-19-17-21 15-1 17-21"/></g></svg>
-<div><strong>MEMORY LIBRARY</strong><h1>我的记忆库</h1>让不同的 Agent 记住同一个你。</div></section>
+<div><strong>MEMORA LOCAL</strong><h1>本地记忆库</h1>记忆保存在这台电脑上。</div></section>
 <div class="row"><div id="filters"></div><input id="search" type="search" placeholder="搜索记忆、分类或来源…" aria-label="搜索"></div>
+<details><summary>记忆迁移 · 导入与导出</summary>
+<p>可与云端「设置」互传标题、正文和分类。JSON 文件为明文，请妥善保管。</p>
+<button id="download">导出 JSON</button> <button id="upload">导入 JSON</button>
+<input hidden type="file" id="jsonFile" accept=".json"><p role="status" id="report"></p></details>
+<script type="module">
+import {transfer} from '/transfer.mjs'
+const picker=document.getElementById('jsonFile')
+async function run(file){
+ $('#download').disabled=$('#upload').disabled=true
+ $('#report').textContent='正在处理…'
+ $('#report').textContent=await transfer(file,'本机',()=>api(),async rows=>{
+   for(const row of rows) await api('POST',row)
+ })
+ picker.value=''
+ $('#download').disabled=$('#upload').disabled=false
+ await refresh()
+}
+$('#download').onclick=()=>run(null)
+$('#upload').onclick=()=>picker.click()
+picker.onchange=()=>{if(picker.files.length) run(picker.files[0])}
+</script>
+<details id="connect">
+<summary>连接本机助手 · MCP 配置</summary>
+<p>选择 STDIO。将以下 memora-local 条目合并到客户端的 mcpServers 中，保存后重新连接。只授权可信助手，它可以读写和删除本地记忆。</p>
+<textarea readonly id="configText" rows="11" aria-label="本机 MCP 配置"></textarea>
+<button id="copyConfig">复制配置</button>
+<small>配置含本机路径，请勿公开。测试时可以说「使用 memora-local 记住我喜欢简洁的回答」。</small>
+</details>
 <div id="hint"></div><div id="grid"></div></main>
 <dialog><form><h2></h2><label>标题<input required maxlength="120" id="name"></label><label>分类<input id="cat" list="cats" required maxlength="32"></label><datalist id="cats"></datalist><label>记忆内容<textarea required maxlength="12000" rows="6" id="body"></textarea></label><div id="error"></div><div class="row"><button type="button" id="del">删除</button><button type="button" onclick="modal.close()">取消</button><button class="primary">保存记忆</button></div></form></dialog>
 <script>
 const $=s=>document.querySelector(s), modal=$('dialog'), categories=['个人','偏好','项目','其他']
+$('#connect').ontoggle=async function(){
+ if(!this.open)return
+ const field=$('#configText')
+ try{
+  const response=await fetch('/config',{headers:{'X-Remeber':'1'}})
+  if(!response.ok)throw Error()
+  field.value=JSON.stringify(await response.json(),null,2)
+  $('#copyConfig').disabled=false
+ }catch{field.value='配置加载失败，请重新打开此面板';$('#copyConfig').disabled=true}
+}
+$('#copyConfig').onclick=async function(){
+ const field=$('#configText')
+ try{await navigator.clipboard.writeText(field.value);this.textContent='已复制'}
+ catch{field.select();this.textContent='已选中，请手动复制'}
+}
 let records=[], filter=null, current={}
 const templates=[['沟通偏好','偏好','我喜欢先看结论，再看具体步骤。'],['关于我','个人','我的称呼、常用语言和工作时区是…'],['正在做的项目','项目','我正在开发 Memora，希望多个 Agent 能共享记忆。']].map(([title,category,content])=>({title,category,content}))
 async function api(method='GET',data){

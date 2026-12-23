@@ -4,6 +4,20 @@
 
 [Open Memora](https://memora-azure-omega.vercel.app/) · [中文使用指南](README.zh-CN.md) · [Development & self-hosting](DEVELOPMENT.md)
 
+[Deployment options and offline installation (中文)](LOCAL.md) · [Air-gapped setup in English](#offline-installation)
+
+## Run locally
+
+On macOS, double-click `memora-local.command` in a local checkout. On Linux, run `sh memora-local.command`. Use Python 3.12–3.14 with venv and pip. The first run downloads dependencies. Open http://127.0.0.1:8765 and expand **连接本机助手** to copy your stdio configuration. Keep the terminal open for the web UI. The assistant launches its own MCP process.
+
+The single-user edition stores plaintext SQLite data in `data/memory.db` by default, separately from the hosted account. Set `MEMORA_DB` to an absolute path to choose another location. Keep backups outside the repository. Only connect trusted clients. A cloud-based assistant may send retrieved memories to its model provider.
+
+## Offline installation
+
+On a connected machine matching the target OS, architecture and Python minor version, run the [packaging commands](LOCAL.md#离线安装) from the repository root. Transfer only the resulting archive through an approved channel. On the offline machine with Python, pip and venv installed, run the second command block in that section. It installs from local wheels, tests against a temporary database and starts the UI. For subsequent launches use `.venv/bin/python remeber.py ui`.
+
+Each workstation has its own library. Keep the unauthenticated UI on loopback. For fully offline use, choose a local assistant and model. Merge the generated `memora-local` entry into the client's existing `mcpServers`. The UI port is for browsers only. To move memories manually, export JSON in one edition and import it in the other under **记忆迁移** (in Settings on the web). Protect these plaintext files.
+
 ## Try it on the web
 
 1. [Sign in](https://memora-azure-omega.vercel.app/) with Google, GitHub, or an email link.
