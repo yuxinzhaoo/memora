@@ -1,4 +1,5 @@
 "use client";
+import Landing from "./landing";
 import { useState, useEffect, useRef } from "react";
 import {
   createClient,
@@ -169,8 +170,8 @@ export default function Page() {
   if (!ready) return null;
   if (!db && process.env.NODE_ENV === "production")
     return <section>请先配置 Supabase 环境变量。</section>;
-  if (db && !user)
-    return (
+  if (db && !user) {
+    const loginForm = (
       <section className="auth">
         <b>✳ Memora</b>
         <h1>登录你的记忆库</h1>
@@ -218,6 +219,12 @@ export default function Page() {
         <p role="status">{msg || "首次登录将自动创建账号。"}</p>
       </section>
     );
+    return aid || (msg && !pending && location.hash.includes("error=")) ? (
+      loginForm
+    ) : (
+      <Landing>{loginForm}</Landing>
+    );
+  }
   if (aid)
     return (
       <section className="auth">

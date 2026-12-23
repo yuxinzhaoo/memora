@@ -1,0 +1,201 @@
+.landing {
+  min-height: 100vh;
+  background: #fcfbff;
+  color: #201c39;
+}
+.landing nav {
+  gap: 26px;
+}
+.landing nav b {
+  margin-right: auto;
+  width: auto;
+}
+.landing a {
+  color: #514d69;
+  text-decoration: none;
+  font-size: 14px;
+}
+.landing a:hover {
+  text-decoration: underline;
+}
+.landing nav button {
+  border: 1px solid #ded9f3;
+  padding: 7px 22px;
+  width: auto;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 1.04fr;
+  align-items: center;
+  gap: 5%;
+  padding: 48px 0 64px;
+}
+.pitch h1 {
+  font-size: clamp(46px, 5vw, 74px);
+  letter-spacing: -0.05em;
+  line-height: 1.21;
+}
+.pitch em {
+  font-style: normal;
+  color: #6452da;
+}
+.pitch p,
+.notes,
+#connect p {
+  color: #645f7a;
+  line-height: 1.9;
+}
+.pitch p {
+  max-width: 430px;
+  font-size: 18px;
+  margin: 24px 0 32px;
+}
+.pitch button.on {
+  margin-right: 22px;
+  padding: 14px 22px;
+  box-shadow: 0 8px 24px #6452da30;
+}
+.scene {
+  border-radius: 32px;
+  padding: 48px 8% 104px;
+  background:
+    url(/hills.svg) right bottom/135% auto no-repeat,
+    linear-gradient(155deg, #f0edff, #b9adff);
+}
+.example {
+  border-radius: 23px;
+  background: #ffffffed;
+  box-shadow: 0 20px 50px #3525882b;
+  padding: 26px;
+  backdrop-filter: blur(14px);
+}
+.example strong {
+  letter-spacing: 1px;
+}
+.choices {
+  display: flex;
+  gap: 4px;
+  background: #f1eff9;
+  padding: 4px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.choices button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 6px 0;
+  font-size: 14px;
+}
+.choices button[aria-pressed="true"] {
+  background: white;
+  color: #5742ce;
+  box-shadow: 0 2px 6px #36268f12;
+}
+.example p {
+  margin: 4px 0 12px;
+}
+.reply {
+  padding: 12px 14px;
+  color: #4a38a7;
+  background: #ece8ff;
+  border-radius: 4px 14px 14px;
+}
+#connect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-block: 1px solid #e5e0f2;
+  padding: 32px 0;
+}
+#connect h2,
+#connect p {
+  margin: 0;
+}
+#connect p {
+  max-width: 450px;
+  margin-top: 8px;
+}
+.endpoint {
+  display: flex;
+  align-items: center;
+  padding: 8px 8px 8px 18px;
+  gap: 14px;
+  border: 1px solid #e0dcf0;
+  background: white;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.endpoint button {
+  white-space: nowrap;
+  background: #eeebff;
+  color: #4939af;
+  border: none;
+}
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6%;
+  padding: 28px 0 72px;
+}
+.notes h3 {
+  color: #292344;
+}
+.landing dialog .auth {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+.close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  font-size: 22px;
+  border: none;
+}
+@media (max-width: 940px) {
+  .intro,
+  .notes {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .intro {
+    padding: 28px 0;
+  }
+  .scene {
+    padding: 30px 5% 80px;
+  }
+  .example {
+    padding: 18px;
+  }
+  #connect {
+    display: grid;
+    grid-template-columns: 100%;
+  }
+  .landing nav {
+    gap: 10px;
+  }
+  .landing nav button {
+    padding: 6px 10px;
+  }
+  .landing nav b {
+    font-size: 21px;
+  }
+  .pitch p {
+    font-size: 16px;
+  }
+  .endpoint code {
+    font-size: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .landing nav a:first-of-type {
+    display: none;
+  }
+  .choices button {
+    font-size: 13px;
+  }
+}
