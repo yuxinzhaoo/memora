@@ -25,12 +25,12 @@ const examples = [
   ],
 ];
 
-export default function Landing({ children }: { children: ReactNode }) {
+export default function Landing({ children, signedIn = false }: { children?: ReactNode; signedIn?: boolean }) {
   const login = useRef<HTMLDialogElement>(null);
   const [active, select] = useState(0);
   const [copied, setCopied] = useState(false);
   const [, fact, question, answer] = examples[active];
-  const open = () => login.current?.showModal();
+  const open = () => signedIn ? location.assign("/") : login.current?.showModal();
   const endpoint = site + "/mcp";
   return (
     <div className="landing">
@@ -38,7 +38,7 @@ export default function Landing({ children }: { children: ReactNode }) {
         <b>✳ Memora</b>
         <a href="#connect">连接助手</a>
         <a href="https://github.com/yuxinzhaoo/memora">GitHub ↗</a>
-        <button onClick={open}>登录</button>
+        <button onClick={open}>{signedIn ? "记忆库" : "登录"}</button>
       </nav>
       <main>
         <div className="intro">
@@ -53,7 +53,7 @@ export default function Landing({ children }: { children: ReactNode }) {
               和其他支持 MCP 的助手接着聊。
             </p>
             <button className="on" onClick={open}>
-              创建我的记忆库　→
+              {signedIn ? "进入我的记忆库" : "创建我的记忆库"}　→
             </button>
             <a href="#connect">查看接入方式</a>
           </div>
