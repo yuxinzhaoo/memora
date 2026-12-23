@@ -1,0 +1,8 @@
+data
+.venv
+.env*
+.workbuddy
+*.py
+mcp.json
+index.html
+__pycache__

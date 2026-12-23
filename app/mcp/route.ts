@@ -1,0 +1,44 @@
+import { createClient } from "@supabase/supabase-js";
+import { url, key, site } from "../../lib/config";
+import { handle } from "../../lib/mcp";
+async function dispatch(req: Request) {
+  const origin = req.headers.get("origin");
+  if (origin && origin !== site) return new Response(null, { status: 403 });
+  const token = /^Bearer ([^ ]+)$/i.exec(
+    req.headers.get("authorization") || "",
+  )?.[1];
+  const denied = () =>
+    new Response(null, {
+      status: 401,
+      headers: {
+        "WWW-Authenticate":
+          'Bearer resource_metadata="' +
+          site +
+          '/.well-known/oauth-protected-resource/mcp"',
+      },
+    });
+  if (!token) return denied();
+  if (!url || !key) return new Response(null, { status: 503 });
+  const db = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: "Bearer " + token } },
+  });
+  const { data } = await db.auth.getClaims(token).catch(() => ({ data: null }));
+  const claims = data?.claims;
+  if (
+    !claims?.sub ||
+    !claims.client_id ||
+    claims.iss !== url + "/auth/v1" ||
+    claims.role !== "authenticated" ||
+    claims.aud !== "authenticated"
+  )
+    return denied();
+  // The stateless JSON endpoint does not provide a standalone SSE stream.
+  if (req.method === "GET") {
+    return new Response(null, { status: 405, headers: { Allow: "POST" } });
+  }
+  return handle(req, db);
+}
+
+export const GET = dispatch;
+export const POST = dispatch;
