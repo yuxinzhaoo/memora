@@ -5,7 +5,8 @@ import { resolve } from "node:path";
 
 process.umask(0o077);
 const path = resolve(
-  process.env.MEMORA_DB ||
+  process.env.YIMO_DB ||
+    process.env.MEMORA_DB ||
     process.env.REMEBER_DB ||
     resolve(__dirname, "../data/memory.db"),
 );
@@ -13,8 +14,8 @@ if (process.argv[2] === "ui") {
   Object.assign(process.env, {
     HOSTNAME: "127.0.0.1",
     PORT: "8765",
-    MEMORA_DB: path,
-    MEMORA_STDIO: __filename,
+    YIMO_DB: path,
+    YIMO_STDIO: __filename,
     NEXT_TELEMETRY_DISABLED: "1",
   });
   require(resolve(__dirname, "web/server.js"));

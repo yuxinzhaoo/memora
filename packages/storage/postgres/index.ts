@@ -17,7 +17,7 @@ export function postgres(db: SupabaseClient): Store {
       const { data, error } = await (limit ? request.limit(limit) : request);
       if (error) throw error;
       if (!Array.isArray(data)) throw new Error("Invalid response");
-      return data;
+      return data.map(row => row.source === "Memora" ? {...row, source:"Yimo"} : row);
     },
     async create(entry) {
       const { data, error } = await table()

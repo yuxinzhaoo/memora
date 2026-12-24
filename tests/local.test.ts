@@ -10,7 +10,7 @@ import { sqlite } from "../packages/storage/sqlite";
 import { memoryCore } from "../packages/memory-core";
 
 test("local STDIO and the UI share legacy SQLite rows and reject stale writes", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "memora-"));
+  const dir = mkdtempSync(join(tmpdir(), "yimo-"));
   const path = join(dir, "memory.db");
   const old = new DatabaseSync(path);
   old.exec(`CREATE TABLE memories(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, content TEXT,
@@ -26,8 +26,8 @@ test("local STDIO and the UI share legacy SQLite rows and reject stale writes", 
     await client.connect(
       new StdioClientTransport({
         command: process.execPath,
-        args: ["dist/memora.cjs"],
-        env: { MEMORA_DB: path },
+        args: ["dist/yimo.cjs"],
+        env: { YIMO_DB: path },
       }),
     );
     assert.deepEqual(

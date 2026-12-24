@@ -1,5 +1,5 @@
-import Memora from "../../apps/web/memora";
+import Yimo from "../../apps/web/yimo";
 
 export default function Home() {
-  return <Memora home />;
+  return <Yimo home />;
 }

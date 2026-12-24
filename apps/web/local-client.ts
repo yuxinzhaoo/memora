@@ -7,7 +7,7 @@ async function request<T>(
 ): Promise<T> {
   const res = await fetch(url, {
     method,
-    headers: { "X-Remeber": "1", "Content-Type": "application/json" },
+    headers: { "X-Yimo": "1", "Content-Type": "application/json" },
     cache: "no-store",
     body: JSON.stringify(input),
   });

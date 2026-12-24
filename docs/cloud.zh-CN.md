@@ -1,6 +1,6 @@
 [← 返回首页](../README.zh-CN.md) · [English](cloud.md)
 
-# 使用 Memora 云端版
+# 使用 Yimo 云端版
 
 ## 在网页上管理记忆
 
@@ -10,19 +10,19 @@
 
 ## 连接 AI 助手
 
-在支持 Streamable HTTP 和 OAuth 的客户端中添加远程 MCP 服务，名称填 `memora`，地址填：
+在支持 Streamable HTTP 和 OAuth 的客户端中添加远程 MCP 服务，名称填 `yimo`，地址填：
 
 ```text
-https://memora-azure-omega.vercel.app/mcp
+https://yimo.dev/mcp
 ```
 
-Bearer Token 和 Headers 留空。保存后按提示打开浏览器，使用与网页端相同的 Memora 账号授权。每个助手都需要单独授权。
+Bearer Token 和 Headers 留空。保存后按提示打开浏览器，使用与网页端相同的 Yimo 账号授权。每个助手都需要单独授权。
 
 ## 验证跨助手共享
 
 在助手里输入：
 
-> 请用 Memora 查询「会议纪要」，告诉我下次应该怎样整理会议记录。
+> 请用 Yimo 查询「会议纪要」，告诉我下次应该怎样整理会议记录。
 
 在网页上修改这条记忆，再打开另一个已授权助手的新对话，重复提问，核对它能否读到最新内容。
 
@@ -38,21 +38,21 @@ WorkBuddy 在同一台电脑上使用时可选[本地连接](../LOCAL.md#连接�
 ### Codex 命令行
 
 ```sh
-codex mcp add memora --url https://memora-azure-omega.vercel.app/mcp
+codex mcp add yimo --url https://yimo.dev/mcp
 ```
 
-如果浏览器没有自动打开，运行 `codex mcp login memora`。
+如果浏览器没有自动打开，运行 `codex mcp login yimo`。
 
 ### 支持 JSON 的客户端
 
-如果客户端使用以下格式，将 `memora` 条目合并到已有的 `mcpServers` 中。不同客户端的传输类型字段可能有所不同。
+如果客户端使用以下格式，将 `yimo` 条目合并到已有的 `mcpServers` 中。不同客户端的传输类型字段可能有所不同。
 
 ```json
 {
   "mcpServers": {
-    "memora": {
+    "yimo": {
       "type": "streamableHttp",
-      "url": "https://memora-azure-omega.vercel.app/mcp"
+      "url": "https://yimo.dev/mcp"
     }
   }
 }
@@ -62,7 +62,7 @@ codex mcp add memora --url https://memora-azure-omega.vercel.app/mcp
 
 打开网页的「连接助手」，选择模式，把生成的指令复制到助手的系统提示词中。
 
-- **手动** — 由你主动发起。例如「请用 Memora 记住，我习惯用 YYYY-MM-DD 格式显示日期」。
+- **手动** — 由你主动发起。例如「请用 Yimo 记住，我习惯用 YYYY-MM-DD 格式显示日期」。
 - **自动** — 指示助手每轮先查询相关记忆，结束时按需更新长期偏好和项目决策。实际调用由客户端执行，模式选择仅影响提示词。
 
 | MCP 工具 | 用途 |

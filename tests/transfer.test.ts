@@ -5,8 +5,9 @@ import { plan } from "../packages/ui/transfer.mjs";
 test("transfer copies only portable fields and skips duplicates", () => {
   const entry = {title:"会议", content:"先写结论", category:"偏好"};
   const row = {...entry, id:1, version:4, source:"MCP", updated:1};
-  const file = {format:"memora-v1", memories:[row,row]};
+  const file = {format:"yimo-v1", memories:[row,row]};
   assert.deepEqual(plan(file,[]),[entry]);
+  assert.deepEqual(plan({...file,format:"memora-v1"},[]),[entry]);
   assert.deepEqual(plan(file,[entry]),[]);
   assert.throws(()=>plan({...file, memories:[row,{}]},[]));
 });

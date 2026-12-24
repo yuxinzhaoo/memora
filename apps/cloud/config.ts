@@ -1,4 +1,4 @@
-export const local = process.env.NEXT_PUBLIC_MEMORA_MODE === "local";
+export const local = process.env.NEXT_PUBLIC_YIMO_MODE === "local";
 export const url = local
   ? undefined
   : process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");

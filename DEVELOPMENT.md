@@ -1,6 +1,6 @@
 [← 返回首页](README.zh-CN.md) · [单机安装](LOCAL.md)
 
-# 开发和部署自己的 Memora Web 服务
+# 开发和部署自己的 Yimo Web 服务
 
 一套 Next.js 应用同时提供网页和 `/mcp`。Supabase 负责用户登录、OAuth 授权和 PostgreSQL 数据存储。部署后，助手连接你自己的站点地址加 `/mcp`。
 
@@ -57,6 +57,6 @@ npm run dev
 ## 同一套 Next.js 的两种构建
 
 - `npm run build` 默认构建 Cloud 到 `.next`，通过 Supabase 认证。云端无法使用本机数据库接口。
-- `npm run build:local` 在构建时设置 `MEMORA_MODE=local`，将 Next.js standalone 运行目录写入 `dist/web`，并生成独立的 `dist/memora.cjs` 启动器。不要在 Vercel 设置本地模式。
-- `node dist/memora.cjs ui` 只监听 `127.0.0.1:8765`，运行时可通过 `MEMORA_DB` 指定本机文件。省略 `ui` 即可运行 STDIO，不会启动网页。两端数据库独立。
+- `npm run build:local` 在构建时设置 `YIMO_MODE=local`，将 Next.js standalone 运行目录写入 `dist/web`，并生成独立的 `dist/yimo.cjs` 启动器。不要在 Vercel 设置本地模式。
+- `node dist/yimo.cjs ui` 只监听 `127.0.0.1:8765`，运行时可通过 `YIMO_DB` 指定本机文件。省略 `ui` 即可运行 STDIO，不会启动网页。两端数据库独立。
 - 切换部署模式需要重新构建。离线分发说明见 [Local](LOCAL.md#离线安装)。

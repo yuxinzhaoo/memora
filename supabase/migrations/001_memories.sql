@@ -4,7 +4,7 @@ create table public.memories (
  title text not null check (length(trim(title)) between 1 and 120),
  content text not null check (length(trim(content)) between 1 and 12000),
  category text not null default '其他' check (length(trim(category)) between 1 and 32),
- source text not null default 'Memora',
+ source text not null default 'Yimo',
  updated_at timestamptz not null default now(),
  version integer not null default 1
 );
@@ -18,7 +18,7 @@ create policy own_memories on public.memories for all to authenticated
 create function public.stamp_memory() returns trigger language plpgsql set search_path = '' as $$
 begin
  new.updated_at := clock_timestamp();
- new.source := case when auth.jwt()->>'client_id' is null then 'Memora' else 'MCP' end;
+ new.source := case when auth.jwt()->>'client_id' is null then 'Yimo' else 'MCP' end;
  if TG_OP = 'UPDATE' then new.version := old.version + 1; end if;
  return new;
 end $$;

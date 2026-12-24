@@ -3,12 +3,12 @@ import { local } from "../cloud/config";
 
 const origin = "http://127.0.0.1:8765";
 export async function dispatch(req: Request, config = false) {
-  if (!local || !process.env.MEMORA_STDIO || !process.env.MEMORA_DB)
+  if (!local || !process.env.YIMO_STDIO || !process.env.YIMO_DB)
     return new Response(null, { status: 404 });
   const headers = req.headers;
   if (
     headers.get("host") !== "127.0.0.1:8765" ||
-    headers.get("x-remeber") !== "1" ||
+    headers.get("x-yimo") !== "1" ||
     (headers.has("origin") && headers.get("origin") !== origin)
   )
     return new Response(null, { status: 403 });
@@ -17,15 +17,15 @@ export async function dispatch(req: Request, config = false) {
   if (config)
     return json({
       mcpServers: {
-        "memora-local": {
+        "yimo-local": {
           command: process.execPath,
-          args: [process.env.MEMORA_STDIO],
-          env: { MEMORA_DB: process.env.MEMORA_DB },
+          args: [process.env.YIMO_STDIO],
+          env: { YIMO_DB: process.env.YIMO_DB },
         },
       },
     });
   const { sqlite } = await import("../../packages/storage/sqlite");
-  const store = sqlite(process.env.MEMORA_DB);
+  const store = sqlite(process.env.YIMO_DB);
   try {
     const core = memoryCore(store, true);
     if (req.method === "GET") return json(await core.list());
