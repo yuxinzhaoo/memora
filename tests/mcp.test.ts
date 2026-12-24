@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
 import { GET, POST } from "../app/mcp/route";
-import { handle } from "../lib/mcp";
+import { handle } from "../apps/cloud/http";
 const endpoint = "http://localhost:3000/mcp";
 test("challenge and origin checks", async () => {
   const res = await POST(new Request(endpoint, { method: "POST" }));

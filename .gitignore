@@ -21,3 +21,7 @@ data/
 
 mcp.json
 .env.example
+.vercel
+.env*
+
+.next-local/

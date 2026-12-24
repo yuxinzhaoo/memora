@@ -2,13 +2,13 @@
 
 # 在自己的电脑上运行 Memora
 
-能访问软件源时，从[本地安装](#本地安装)开始。目标电脑无法联网时，直接跳到[离线安装](#离线安装)。两种方式都使用 Python 3.12–3.14 和 SQLite，以下命令适用于 macOS / Linux。
+能访问软件源时，从[本地安装](#本地安装)开始。目标电脑无法联网时，直接跳到[离线安装](#离线安装)。两种方式都使用 Node.js 22.13+ 和 SQLite，以下命令适用于 macOS / Linux。
 
 **内网使用边界**：本地版为单用户设计。网页只监听本机，免登录。请勿开放 8765 端口、转发网页或把数据库放到共享盘供多人同时使用。团队可分发同一份离线安装包，每人独立建库。当前没有开箱即用的内网多用户服务。完全离线时，助手和模型也需要能在本机或获准的内网环境运行。云端模型可能收到助手读取的内容。
 
 ## 本地安装
 
-确保 Python 包含 venv 和 pip。无需 Node.js、Supabase 或云端账号。
+确保已安装 npm。无需 Python、Supabase 或云端账号。
 
 ```sh
 git clone https://github.com/yuxinzhaoo/memora.git
@@ -16,47 +16,32 @@ cd memora
 sh memora-local.command
 ```
 
-也可[下载源码 ZIP](https://github.com/yuxinzhaoo/memora/archive/refs/heads/main.zip)，解压后进入项目目录执行最后一行。macOS 可双击启动脚本。首次安装会下载依赖。打开 [本地记忆库](http://127.0.0.1:8765/)，新建一条「我的测试偏好」，内容填「先给结论」。刷新后应能搜到它。网页运行期间保留终端，按 Ctrl+C 停止。
+也可[下载源码 ZIP](https://github.com/yuxinzhaoo/memora/archive/refs/heads/main.zip)，解压后进入项目目录执行最后一行。macOS 可双击启动脚本。首次安装会下载依赖，之后直接使用已有构建。更新源码后请先停止服务并运行 `npm run build:local`。保持终端开启，看到 Ready 后再打开网页。打开 [本地记忆库](http://127.0.0.1:8765/)，新建一条「我的测试偏好」，内容填「先给结论」。刷新后应能搜到它。网页运行期间保留终端，按 Ctrl+C 停止。
 
 安装完成后，继续[连接助手](#连接助手)。
 
 ## 离线安装
 
-**在联网电脑上打包**。使用与目标电脑相同的操作系统、CPU 架构和 Python 主次版本，Linux 还要匹配系统库。每种环境分别打包。目标机需预装 Python、venv 和 pip，或通过单位批准的离线软件源安装。
-
-在仓库根目录执行以下命令。只复制运行所需文件，避免携带个人数据库、密钥或本机虚拟环境。
+在与目标机系统和 CPU 架构相同的联网电脑上，从仓库根目录构建 Next.js 独立运行包。压缩包只包含运行所需的脚本与网页，不含数据库、配置密钥或 Node.js 运行时。
 
 ```sh
-set -e
-bundle=$(mktemp -d)
-mkdir "$bundle/lib"
-cp requirements.txt remeber.py index.html smoke.py memora-local.command "$bundle/"
-cp lib/transfer.mjs "$bundle/lib/"
-python3 -m pip download --only-binary=:all: -r requirements.txt -d "$bundle/wheels"
-tar -czf memora-offline.tar.gz -C "$bundle" .
+npm ci
+npm run build:local
+tar -czf memora-offline.tar.gz dist/memora.cjs dist/web memora-local.command
 ```
 
-确认下载成功后，按组织要求检查并传输压缩包。若出现 No matching distribution，检查 Python 版本、平台和软件源，缺少对应 wheel 时先解决兼容性问题再打包。
-
-**在内网电脑上安装**。在压缩包所在目录执行以下命令。使用新的空目录，以下安装只从随包的 wheels 读取依赖。
+按单位要求传输压缩包并在目标机预装 Node.js 22.13+。在空目录解压运行，无需 npm、Python 或联网安装依赖。
 
 ```sh
-set -e
-mkdir memora-local
-tar -xzf memora-offline.tar.gz -C memora-local
-cd memora-local
-python3 -m venv .venv
-.venv/bin/python -m pip install --no-index --find-links=wheels -r requirements.txt
-.venv/bin/python -m pip check
-.venv/bin/python smoke.py
-.venv/bin/python remeber.py ui
+tar -xzf memora-offline.tar.gz
+node dist/memora.cjs ui
 ```
 
-测试使用临时数据库。启动后访问 [本地记忆库](http://127.0.0.1:8765/)。下次在 memora-local 目录只运行最后一行。升级依赖时重新制作匹配的离线包。
+打开 [本地网页](http://127.0.0.1:8765/)。升级时保留原目录下的 data 文件夹，先备份再替换 dist。旧版 Python 启动入口已移除。升级后请在「连接助手」重新复制 Node.js 配置，替换原条目并重连。
 
 ## 连接助手
 
-1. 在本地网页展开「连接本机助手 · MCP 配置」，点击「复制配置」。请在目标电脑生成配置，里面包含本机绝对路径。
+1. 在本地网页打开「连接助手」，点击「复制配置」。请在目标电脑生成配置，里面包含本机绝对路径。
 2. WorkBuddy 中打开「MCP 服务管理 → 添加 MCP」。如果已有配置，只将复制内容里的 `memora-local` 条目合并到现有 `mcpServers` 对象，保留其他服务。保存后启用或重连。
 3. 使用表单的客户端（如 Codex）选择 STDIO。名称填 `memora-local`，启动命令填 `command` 的值，参数填 `args` 中的脚本路径，环境变量按 `env` 设置 `MEMORA_DB`。不要加 `ui` 参数。8765 是网页端口，不能作为 MCP URL。
 4. 在新对话中发送「请调用 memora-local 的 recall 搜索‘我的测试偏好’，只返回查到的内容」。应能读到「先给结论」。再让助手用 remember 保存一条测试记录，刷新网页核对。
@@ -69,7 +54,7 @@ python3 -m venv .venv
 
 ## 迁移与备份
 
-- 云端「设置 → 记忆迁移」和本地「记忆迁移」均可导出和导入 JSON。在来源端导出，在目标端选文件、核对数量并确认。仅迁移标题、正文、分类。三项相同会跳过，同名不同内容会并存。不会自动同步修改或删除。
+- 云端「设置 → 记忆迁移」和本地「设置 → 记忆迁移」均可导出和导入 JSON。在来源端导出，在目标端选文件、核对数量并确认。仅迁移标题、正文、分类。三项相同会跳过，同名不同内容会并存。不会自动同步修改或删除。
 - 默认库为项目下的 `data/memory.db`。可在启动网页前设置 `MEMORA_DB` 为自选绝对路径，旧变量 `REMEBER_DB` 仍兼容。改路径后重新复制助手配置。
 - SQLite 和 JSON 均为明文。完整备份前关闭网页服务并停用相关 MCP 进程，再把 data 目录复制到受保护的仓库外位置。内网数据外发前请遵守组织规定。
 

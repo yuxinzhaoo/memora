@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { handle } from "../lib/mcp";
+import { handle } from "../apps/cloud/http";
 
 test("two MCP clients share a record and reject stale updates", async () => {
   const endpoint = new URL("http://localhost:3000/mcp");

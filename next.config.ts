@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
+const local = process.env.MEMORA_MODE === "local";
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_MEMORA_MODE: local ? "local" : "cloud" },
+  ...(local ? { output: "standalone" as const, distDir: ".next-local" } : {}),
   devIndicators: false,
   async headers() {
     return [

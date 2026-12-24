@@ -1,4 +1,4 @@
-import { site, url } from "../../../../lib/config";
+import { site, url } from "../../../../apps/cloud/config";
 export function GET() {
   if (!url) return new Response(null, { status: 503 });
   return Response.json({

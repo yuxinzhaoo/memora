@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
-import { url, key, site } from "../../lib/config";
-import { handle } from "../../lib/mcp";
+import { local, url, key, site } from "../../apps/cloud/config";
+import { handle } from "../../apps/cloud/http";
 async function dispatch(req: Request) {
+  if (local) return new Response(null,{status:404});
   const origin = req.headers.get("origin");
   if (origin && origin !== site) return new Response(null, { status: 403 });
   const token = /^Bearer ([^ ]+)$/i.exec(

@@ -36,3 +36,25 @@ npm run dev
 个人用户优先使用[网页 JSON 迁移](LOCAL.md#迁移与备份)。下面的 SQL 流程适用于管理员。
 
 先备份 data/memory.db，在 Supabase Authentication 中核对接收人的用户 UUID。执行 python3 scripts/migrate.py 用户UUID，检查 data/import.sql 后用目标项目 SQL Editor 执行。脚本只读 SQLite，导入标题、内容和分类，时间和版本重新计算，重复执行相同 SQL 不覆盖已导入的记录。生成文件包含私人数据，请勿提交或分享。脚本拒绝覆盖已有文件。
+
+## 代码结构
+
+| 目录 | 职责 |
+| --- | --- |
+| `app/` | Next.js 路由、OAuth 与 HTTP 身份检查 |
+| `apps/web/` | 两端共享的 Next.js 记忆库界面和本机 API 客户端 |
+| `apps/cloud/` | 云端登录首页、配置和 Streamable HTTP 传输 |
+| `apps/local/` | 本机 SQLite 接口、启动器和 STDIO 入口 |
+| `packages/memory-core/` | 字段校验、查询参数、写入与版本控制接口 |
+| `packages/mcp-server/` | 两种传输共用的四个工具定义 |
+| `packages/storage/` | PostgreSQL / Supabase 和 SQLite 适配器 |
+| `packages/ui/` | 两套界面共用的 JSON 迁移逻辑 |
+
+在 Node.js 22.13+ 下运行 `npm test`。本地测试使用独立的临时 SQLite 文件。修改共享代码后运行 `npm run build:local` 并重连本地助手。
+
+## 同一套 Next.js 的两种构建
+
+- `npm run build` 默认构建 Cloud 到 `.next`，通过 Supabase 认证。云端无法使用本机数据库接口。
+- `npm run build:local` 在构建时设置 `MEMORA_MODE=local`，将 Next.js standalone 运行目录写入 `dist/web`，并生成独立的 `dist/memora.cjs` 启动器。不要在 Vercel 设置本地模式。
+- `node dist/memora.cjs ui` 只监听 `127.0.0.1:8765`，运行时可通过 `MEMORA_DB` 指定本机文件。省略 `ui` 即可运行 STDIO，不会启动网页。两端数据库独立。
+- 切换部署模式需要重新构建。离线分发说明见 [Local](LOCAL.md#离线安装)。

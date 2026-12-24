@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, type ReactNode } from "react";
-import { site } from "../lib/config";
+import { site } from "./config";
 import "./landing.css";
 
 const examples = [

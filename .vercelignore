@@ -6,3 +6,8 @@ data
 mcp.json
 index.html
 __pycache__
+
+dist
+*.tar.gz
+
+.next-local

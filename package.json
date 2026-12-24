@@ -1,1 +1,30 @@
-{"name":"memora","private":true,"scripts":{"dev":"next dev","build":"next build --webpack","start":"next start","test":"node --import tsx --test tests/*.test.ts"},"dependencies":{"@electric-sql/pglite":"^0.6.4","@modelcontextprotocol/sdk":"^1.32.3","@supabase/supabase-js":"^2.121.0","@types/node":"^22.20.8","@types/react":"^19.3.4","@types/react-dom":"^19.3.0","next":"^16.5.3","react":"^19.3.1","react-dom":"^19.3.1","tsx":"^4.23.16","typescript":"^5.9.3","zod":"^3.25.76"}}
+{
+  "name": "memora",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test": "node scripts/build-local.mjs --stdio && node --import tsx --test tests/*.test.ts",
+    "build:local": "node scripts/build-local.mjs",
+    "local": "npm run build:local && node dist/memora.cjs ui",
+    "test:local": "node scripts/build-local.mjs --stdio && node --import tsx --test tests/local.test.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
