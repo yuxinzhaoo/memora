@@ -27,6 +27,8 @@ npm run dev
 
 ## Vercel
 
+本仓库的官方站点通过 GitHub 关联 Vercel。合并到 `main` 前先运行 `npm test` 和 `npm run build`。推送后在 Vercel Deployments 中核对提交号和生产部署状态。自行部署时请关联自己的仓库。
+
 以本目录为项目根目录，选择 Next.js。设置上述三个环境变量，NEXT_PUBLIC_SITE_URL 使用实际 HTTPS 地址。配置 Supabase 登录和授权回调与该地址一致。云上不需要 SQLite、Python 或独立常驻进程。部署前排除 .env、data、.workbuddy、mcp.json 等本机文件。不要把生产项目连接到不可信预览分支。
 
 上线验收需在两个独立浏览器会话中分别登录、授权、查询、写入、撤销，确认无法跨账号访问，测试邮件回调和客户端令牌刷新。当前未实现静态 API Key、密码登录或自动数据迁移。
