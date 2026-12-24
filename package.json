@@ -1,5 +1,5 @@
 {
-  "name": "memora",
+  "name": "yimo",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -7,7 +7,7 @@
     "start": "next start",
     "test": "node scripts/build-local.mjs --stdio && node --import tsx --test tests/*.test.ts",
     "build:local": "node scripts/build-local.mjs",
-    "local": "npm run build:local && node dist/memora.cjs ui",
+    "local": "npm run build:local && node dist/yimo.cjs ui",
     "test:local": "node scripts/build-local.mjs --stdio && node --import tsx --test tests/local.test.ts"
   },
   "dependencies": {

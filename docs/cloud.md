@@ -1,29 +1,29 @@
-[← Memora](../README.md) · [中文](cloud.zh-CN.md)
+[← Yimo](../README.md) · [中文](cloud.zh-CN.md)
 
-# Connect to Memora Cloud
+# Connect to Yimo Cloud
 
 ## Try it on the web
 
-1. [Sign in](https://memora-azure-omega.vercel.app/) with Google, GitHub, or an email link.
+1. [Sign in](https://yimo.dev/) with Google, GitHub, or an email link.
 2. Open **记忆库** (Library) and select **新建记忆** (New memory). Give the entry a title, category, and content.
 3. Try the title **Meeting notes**, category **Work**, and content **Put action items first, with an owner and due date for each.**
 4. Search for `Meeting notes` or filter by category. Select the card to edit or delete it.
 
 ## Connect an assistant
 
-Use a client that supports **Streamable HTTP** and **OAuth**. Add a remote MCP server named `memora` with this URL:
+Use a client that supports **Streamable HTTP** and **OAuth**. Add a remote MCP server named `yimo` with this URL:
 
 ```text
-https://memora-azure-omega.vercel.app/mcp
+https://yimo.dev/mcp
 ```
 
-Leave bearer tokens and custom headers blank. Save the connection, select **Sign in** if prompted, and authorize with the same Memora account you used on the web. Repeat for each assistant.
+Leave bearer tokens and custom headers blank. Save the connection, select **Sign in** if prompted, and authorize with the same Yimo account you used on the web. Repeat for each assistant.
 
 ## Verify shared memory
 
 Ask your assistant:
 
-> Use Memora to look up “Meeting notes”. How should you format my next meeting summary?
+> Use Yimo to look up “Meeting notes”. How should you format my next meeting summary?
 
 Change the preference on the web. In a fresh conversation with another connected assistant, ask the same question. It should retrieve the updated instructions.
 
@@ -39,10 +39,10 @@ WorkBuddy users can [connect locally](local.md#connect-an-assistant) or try the 
 ### Codex CLI
 
 ```sh
-codex mcp add memora --url https://memora-azure-omega.vercel.app/mcp
+codex mcp add yimo --url https://yimo.dev/mcp
 ```
 
-If the browser does not open, run `codex mcp login memora`.
+If the browser does not open, run `codex mcp login yimo`.
 
 ### JSON configuration
 
@@ -51,9 +51,9 @@ For clients that accept `mcpServers` and `streamableHttp`, merge the entry into 
 ```json
 {
   "mcpServers": {
-    "memora": {
+    "yimo": {
       "type": "streamableHttp",
-      "url": "https://memora-azure-omega.vercel.app/mcp"
+      "url": "https://yimo.dev/mcp"
     }
   }
 }
@@ -63,7 +63,7 @@ For clients that accept `mcpServers` and `streamableHttp`, merge the entry into 
 
 Open **连接助手** (Connect), select a mode, and copy the generated instructions into your assistant’s system prompt.
 
-- **Manual** — Ask explicitly, for example “Use Memora to remember that I prefer dates in YYYY-MM-DD format.”
+- **Manual** — Ask explicitly, for example “Use Yimo to remember that I prefer dates in YYYY-MM-DD format.”
 - **Automatic** — Ask the assistant to look up relevant context before each task and save durable changes afterward. Your client controls when tools run. These instructions do not restrict permissions.
 
 | Tool | What it does |

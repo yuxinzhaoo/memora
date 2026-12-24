@@ -1,4 +1,4 @@
-# Memora Local
+# Yimo Local
 
 [本地安装、内网离线部署、MCP 配置和数据迁移指南](LOCAL.md)
 

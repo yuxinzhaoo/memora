@@ -10,7 +10,7 @@ function clean(row) {
 }
 
 export function plan(file, existing) {
-  if (file?.format !== 'memora-v1' || !Array.isArray(file.memories)) throw Error('文件格式错误');
+  if (!['yimo-v1','memora-v1'].includes(file?.format) || !Array.isArray(file.memories)) throw Error('文件格式错误');
   const seen = new Set(existing.map(row => JSON.stringify(clean(row))));
   return file.memories.map(clean).filter(row => {
     const key = JSON.stringify(row);
@@ -25,10 +25,10 @@ export async function transfer(file, target, load, insert) {
     const data = file && JSON.parse(await file.text());
     const rows = await load();
     if (!file) {
-      const blob = new Blob([JSON.stringify({format:'memora-v1', memories:rows.map(clean)})], {type:'application/json'});
+      const blob = new Blob([JSON.stringify({format:'yimo-v1', memories:rows.map(clean)})], {type:'application/json'});
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = 'memora-'+Date.now()+'.json';
+      link.download = 'yimo-'+Date.now()+'.json';
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 30000);
       return '已生成 '+rows.length+' 条记忆的明文文件，请妥善保管。';

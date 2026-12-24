@@ -7,7 +7,7 @@ await build({
   platform: "node",
   target: "node22",
   format: "cjs",
-  outfile: "dist/memora.cjs",
+  outfile: "dist/yimo.cjs",
   legalComments: "eof",
 });
 if (!process.argv.includes("--stdio")) {
@@ -18,7 +18,7 @@ if (!process.argv.includes("--stdio")) {
       stdio: "inherit",
       env: {
         ...process.env,
-        MEMORA_MODE: "local",
+        YIMO_MODE: "local",
         NEXT_TELEMETRY_DISABLED: "1",
         NEXT_PUBLIC_SUPABASE_URL: "",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "",

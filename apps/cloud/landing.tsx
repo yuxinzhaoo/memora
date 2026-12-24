@@ -35,9 +35,9 @@ export default function Landing({ children, signedIn = false }: { children?: Rea
   return (
     <div className="landing">
       <nav>
-        <b>✳ Memora</b>
+        <b>✳ Yimo</b>
         <a href="#connect">连接助手</a>
-        <a href="https://github.com/yuxinzhaoo/memora">GitHub ↗</a>
+        <a href="https://github.com/yuxinzhaoo/yimo">GitHub ↗</a>
         <button onClick={open}>{signedIn ? "记忆库" : "登录"}</button>
       </nav>
       <main>
@@ -72,7 +72,7 @@ export default function Landing({ children, signedIn = false }: { children?: Rea
                 ))}
               </div>
               <div aria-live="polite">
-                <small>Codex · 保存到 Memora</small>
+                <small>Codex · 保存到 Yimo</small>
                 <p>{fact}</p>
                 <hr />
                 <small>Muse · 读取记忆</small>
@@ -86,7 +86,7 @@ export default function Landing({ children, signedIn = false }: { children?: Rea
           <div>
             <h2>连接你的助手</h2>
             <p>
-              在助手中添加 Streamable HTTP 服务，粘贴地址，再用同一个 Memora
+              在助手中添加 Streamable HTTP 服务，粘贴地址，再用同一个 Yimo
               账号授权。
             </p>
           </div>
@@ -122,7 +122,7 @@ export default function Landing({ children, signedIn = false }: { children?: Rea
           </div>
         </div>
       </main>
-      <dialog ref={login} aria-label="登录 Memora">
+      <dialog ref={login} aria-label="登录 Yimo">
         <button
           className="close"
           aria-label="关闭"

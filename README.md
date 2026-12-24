@@ -1,8 +1,8 @@
-# Memora
+# Yimo
 
-**Switch assistants without losing context.** Memora gives your AI assistants a shared memory library through the Model Context Protocol (MCP). Review, edit, or delete memories in a browser.
+**Switch assistants without losing context.** Yimo gives your AI assistants a shared memory library through the Model Context Protocol (MCP). Review, edit, or delete memories in a browser.
 
-[Open Memora](https://memora-azure-omega.vercel.app/) · [中文指南](README.zh-CN.md) · [内网离线安装](LOCAL.md#离线安装)
+[Open Yimo](https://yimo.dev/) · [中文指南](README.zh-CN.md) · [内网离线安装](LOCAL.md#离线安装)
 
 ## Choose a setup
 
@@ -17,20 +17,20 @@ The offline edition serves one user per installation. For fully offline use, you
 
 ## Try the hosted service
 
-1. [Sign in](https://memora-azure-omega.vercel.app/) and create a memory named **Meeting notes**. Enter “Put action items first, with an owner and due date for each.”
-2. Add an MCP server named `memora` in your assistant. Select **Streamable HTTP**, paste the URL below, and authorize with the same account through OAuth.
+1. [Sign in](https://yimo.dev/) and create a memory named **Meeting notes**. Enter “Put action items first, with an owner and due date for each.”
+2. Add an MCP server named `yimo` in your assistant. Select **Streamable HTTP**, paste the URL below, and authorize with the same account through OAuth.
 
    ```text
-   https://memora-azure-omega.vercel.app/mcp
+   https://yimo.dev/mcp
    ```
 
-3. Ask “Use Memora to look up Meeting notes. How should you format my next summary?” Edit the preference in your browser and ask another connected assistant to check the change.
+3. Ask “Use Yimo to look up Meeting notes. How should you format my next summary?” Edit the preference in your browser and ask another connected assistant to check the change.
 
 Each authorized assistant can read, edit, and delete all memories in your account. Only connect clients you trust.
 
 ## Common tasks
 
-- [Connect WorkBuddy or Codex locally](docs/local.md#connect-an-assistant) using STDIO and `memora-local`.
+- [Connect WorkBuddy or Codex locally](docs/local.md#connect-an-assistant) using STDIO and `yimo-local`.
 - [Configure a remote client](docs/cloud.md#tested-clients) with the Codex CLI or JSON.
 - [Choose manual or automatic recall](docs/cloud.md#choose-when-to-use-memory) with assistant instructions.
 - [Move memories between editions](docs/local.md#transfer-and-backup) using JSON. The libraries do not sync automatically.
