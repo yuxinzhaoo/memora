@@ -7,13 +7,13 @@ import { useState, useEffect, useRef } from "react";
 import {
   createClient,
   type User,
-  type OAuthGrant,
   type OAuthAuthorizationDetails,
 } from "@supabase/supabase-js";
 import { local, url, key, site } from "../cloud/config";
 import { localClient } from "./local-client";
 const db = url && key ? createClient(url, key) : null;
 type Memory = {
+  space?: Space | null;
   id: string;
   title: string;
   content: string;
@@ -40,17 +40,205 @@ const samples = [
   source: "示例",
 }));
 const tabs = ["记忆库", "连接助手", "设置"];
+type Space = "personal" | "work";
+type Connection = { id: string | number; name: string; space?: Space };
+const spaces = { personal: "个人", work: "工作" };
+
+function Roles({
+  value,
+  choose,
+  disabled,
+}: {
+  value?: Space;
+  choose: (space: Space) => void;
+  disabled: boolean;
+}) {
+  return (
+    <div className="roles">
+      {(["personal", "work"] as const).map((space) => (
+        <button
+          type="button"
+          key={space}
+          disabled={disabled}
+          aria-pressed={value === space}
+          className={value === space ? "on" : ""}
+          onClick={() => choose(space)}
+        >
+          {spaces[space]}助手
+        </button>
+      ))}
+    </div>
+  );
+}
+
+async function assign(userId: string, id: string, space: Space) {
+  const { error } = await db!.from("agent_connections").upsert({
+    user_id: userId,
+    client_id: id,
+    space,
+  });
+  if (error) throw error;
+}
+
+function Connections({ user }: { user: User | null }) {
+  const [items, setItems] = useState<Connection[]>([]);
+  const [busy, lock] = useState(true);
+  const [message, status] = useState("");
+  const [config, show] = useState("");
+  const [role, choose] = useState<Space>();
+  async function localChange(input?: unknown) {
+    const result = await localClient.connections(input);
+    setItems(result.items);
+    if (input)
+      show(result.config ? JSON.stringify(result.config, null, 2) : "");
+  }
+  async function load() {
+    if (local) return localChange();
+    const grants = await db!.auth.oauth.listGrants();
+    if (grants.error) throw grants.error;
+    const roles = await db!.from("agent_connections").select("client_id,space");
+    if (roles.error) throw roles.error;
+    setItems(
+      (grants.data || []).map(({ client }) => ({
+        id: client.id,
+        name: client.name,
+        space: roles.data.find((r) => r.client_id === client.id)?.space,
+      })),
+    );
+  }
+  async function run(task: () => Promise<void>, success = "") {
+    lock(true);
+    status("");
+    try {
+      await task();
+      status(success);
+    } catch {
+      status("操作未完成，请重新加载连接列表并检查数据库迁移。");
+    } finally {
+      lock(false);
+    }
+  }
+  useEffect(() => {
+    void run(load);
+  }, []);
+  return (
+    <section>
+      <h2>已连接的助手</h2>
+      <p>
+        每个助手只能读取、新建、修改和删除所选空间的记忆。未设置角色时无法访问。切换后请新开对话，已有对话可能保留先前读取的内容。
+      </p>
+      {items.map((item) => (
+        <div className="identity" key={item.id}>
+          <div>
+            <strong>{item.name}</strong>
+            <br />
+            <small>
+              {item.space ? spaces[item.space] + "空间" : "待分配角色"} ·{" "}
+              {String(item.id).slice(0, 8)}
+            </small>
+          </div>
+          <Roles
+            value={item.space}
+            disabled={busy}
+            choose={(space) => {
+              if (
+                space === item.space ||
+                !confirm(
+                  "将 " +
+                    item.name +
+                    " 的访问范围设为" +
+                    spaces[space] +
+                    "空间？已有记忆不会移动。",
+                )
+              )
+                return;
+              void run(async () => {
+                if (local)
+                  return localChange({ action: "change", id: item.id, space });
+                await assign(user!.id, String(item.id), space);
+                await load();
+              }, "已保存，下一次请求生效。");
+            }}
+          />
+          <button
+            disabled={busy}
+            onClick={() => {
+              if (!confirm("撤销 " + item.name + " 的访问权限？")) return;
+              void run(async () => {
+                if (local)
+                  return localChange({ action: "remove", id: item.id });
+                const { error } = await db!
+                  .from("agent_connections")
+                  .delete()
+                  .eq("client_id", item.id)
+                  .eq("user_id", user!.id);
+                if (error) throw error;
+                const revoked = await db!.auth.oauth.revokeGrant({
+                  clientId: String(item.id),
+                });
+                await load();
+                if (revoked.error) throw revoked.error;
+              }, "已撤销授权。");
+            }}
+          >
+            撤销授权
+          </button>
+        </div>
+      ))}
+      {!items.length && !busy && !message && <p>暂无连接</p>}
+      <p role="status">{busy ? "正在处理…" : message}</p>
+      <button disabled={busy} onClick={() => run(load)}>
+        刷新列表
+      </button>
+      {local && (
+        <>
+          <h3>添加本机助手</h3>
+          <p>
+            旧版 STDIO
+            连接请重新生成配置。每个助手使用独立配置，请勿分享连接凭据。
+          </p>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const name = new FormData(event.currentTarget).get("name");
+              void run(() =>
+                localChange({ action: "create", name, space: role }),
+              );
+            }}
+          >
+            <input
+              name="name"
+              aria-label="助手名称"
+              placeholder="助手名称，例如 Codex"
+              required
+              maxLength={64}
+            />
+            <Roles value={role} choose={choose} disabled={busy} />
+            <button disabled={busy || !role} className="on">
+              生成连接配置
+            </button>
+          </form>
+          {config && (
+            <>
+              <pre>{config}</pre>
+              <button
+                onClick={() =>
+                  run(() => navigator.clipboard.writeText(config), "已复制配置")
+                }
+              >
+                复制配置
+              </button>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 function Connect() {
   const [auto, set] = useState(false);
   const [copied, copy] = useState("");
-  const [config, configText] = useState("");
-  useEffect(() => {
-    if (local)
-      localClient
-        .config()
-        .then((value) => configText(JSON.stringify(value, null, 2)))
-        .catch(() => copy("配置读取失败"));
-  }, []);
   const prompt = (
     (auto
       ? "每轮开始前调用 Yimo 的 recall 查询相关记忆。每轮结束前检查长期偏好和决定，有变化时先查重，再用 remember 或 update_memory 保存。"
@@ -59,23 +247,13 @@ function Connect() {
   ).replaceAll("Yimo", local ? "yimo-local" : "Yimo");
   return (
     <section>
-      <h2>连接个人助手</h2>
+      <h2>连接说明</h2>
       {local ? (
         <>
           <p>
             选择 STDIO，将 yimo-local 合并到助手已有的 mcpServers
-            配置。只连接可信助手，它能读写和删除全部本机记忆。
+            配置。只连接可信助手，它能读写和删除所选空间的记忆。
           </p>
-          <pre>{config || "正在读取配置…"}</pre>
-          <button
-            disabled={!config}
-            onClick={async () => {
-              await navigator.clipboard.writeText(config);
-              copy("配置");
-            }}
-          >
-            复制配置
-          </button>
         </>
       ) : (
         <>
@@ -163,6 +341,8 @@ export default function Yimo({ home = false }: { home?: boolean }) {
       setPending("");
     }
   }
+  const [role, chooseRole] = useState<Space>();
+  const [authorizing, setAuthorizing] = useState(false);
   const [user, setUser] = useState<User | null>(null),
     [ready, start] = useState(false),
     [aid, authorize] = useState(""),
@@ -270,16 +450,30 @@ export default function Yimo({ home = false }: { home?: boolean }) {
             <h2>{details.client.name} 请求访问记忆库</h2>
             {user.email}
             <pre>{details.redirect_uri}</pre>
-            授权后此应用可读取、新建、修改和删除你的全部记忆。请核对回调地址，仅授权可信应用。
+            <Roles value={role} choose={chooseRole} disabled={authorizing} />
+            选择角色后，此应用可读取、新建、修改和删除对应空间的记忆。同一客户端的已有连接也使用此角色。请核对回调地址，仅授权可信应用。
             <p>请求范围 {details.scope}</p>
             {(["denyAuthorization", "approveAuthorization"] as const).map(
               (op, i) => (
                 <button
                   key={op}
+                  disabled={authorizing || (!!i && !role)}
                   className={i ? "on" : ""}
                   onClick={async () => {
-                    const { error } = await db!.auth.oauth[op](aid);
-                    if (error) notify(error.message);
+                    setAuthorizing(true);
+                    try {
+                      const { data, error } = await db!.auth.oauth[op](aid, {
+                        skipBrowserRedirect: true,
+                      });
+                      if (error || !data) throw error;
+                      if (i) await assign(user.id, details.client.id, role!);
+                      location.assign(data.redirect_url);
+                    } catch {
+                      notify(
+                        "连接未完成，请在「连接助手」检查角色和授权后重试。",
+                      );
+                      setAuthorizing(false);
+                    }
                   }}
                 >
                   {i ? "允许访问" : "拒绝"}
@@ -394,7 +588,7 @@ function Library({ user }: { user: User | null }) {
     [q, search] = useState(""),
     [cat, filter] = useState(""),
     [edit, open] = useState<Partial<Memory> | null>(null),
-    [grants, list] = useState<OAuthGrant[]>([]),
+    [space, selectSpace] = useState(""),
     [error, warn] = useState("");
   useEffect(() => {
     if (!db && !local) return;
@@ -416,23 +610,16 @@ function Library({ user }: { user: User | null }) {
       clearInterval(timer);
     };
   }, []);
-  useEffect(() => {
-    if (tab === 2)
-      db?.auth.oauth
-        .listGrants()
-        .then(({ data, error }) =>
-          error ? warn(error.message) : list(data || []),
-        );
-  }, [tab]);
   async function save(form?: FormData) {
     if (!edit) return;
     const id = edit.id;
     const values = {
+      space: (form?.get("space") || null) as Space | null,
       title: String(form?.get("title")).trim(),
       content: String(form?.get("content")).trim(),
       category: String(form?.get("category")).trim(),
     };
-    let item = {
+    let item: Memory = {
       ...values,
       id: id || crypto.randomUUID(),
       updated_at: new Date().toISOString(),
@@ -458,7 +645,8 @@ function Library({ user }: { user: User | null }) {
     search("");
     filter("");
   }
-  const shown = rows.filter(
+  const scoped = rows.filter((r) => !space || (r.space || "private") === space);
+  const shown = scoped.filter(
     (r) =>
       (!cat || cat === r.category) &&
       [r.title, r.content, r.category, r.source]
@@ -530,7 +718,10 @@ function Library({ user }: { user: User | null }) {
       <main>
         {error && !edit && <p role="alert">{error}</p>}
         {tab === 1 ? (
-          <Connect />
+          <>
+            {(local || user) && <Connections user={user} />}
+            <Connect />
+          </>
         ) : tab === 2 ? (
           <section>
             <h2>{local ? "本地设置" : "账号与授权"}</h2>
@@ -599,7 +790,7 @@ function Library({ user }: { user: User | null }) {
               <>
                 <h3>记忆迁移</h3>
                 <p>
-                  与{local ? "云端" : "本地版"}互传标题、正文和分类。JSON
+                  与{local ? "云端" : "本地版"}互传标题、正文、分类及空间。JSON
                   文件为明文，请妥善保管。
                 </p>
                 <button disabled={moving} onClick={() => migrate(null)}>
@@ -625,29 +816,6 @@ function Library({ user }: { user: User | null }) {
                 <p role="status">{report}</p>
               </>
             )}
-            {!local && (
-              <>
-                <h3>已授权应用</h3>
-                {!grants.length && "暂无连接"}
-                {grants.map((g) => (
-                  <p key={g.client.id}>
-                    {g.client.name}{" "}
-                    <button
-                      onClick={async () => {
-                        const { error } = await db!.auth.oauth.revokeGrant({
-                          clientId: g.client.id,
-                        });
-                        if (error) warn(error.message);
-                        else list(grants.filter((x) => x !== g));
-                      }}
-                    >
-                      撤销授权
-                    </button>
-                  </p>
-                ))}
-                <hr />
-              </>
-            )}
             {db && <button onClick={showAccount}>退出登录</button>}
           </section>
         ) : (
@@ -660,14 +828,27 @@ function Library({ user }: { user: User | null }) {
               </button>
             </div>
             <div className="bar">
-              {["", ...new Set(rows.map((r) => r.category))].map((c) => (
+              <select
+                aria-label="筛选空间"
+                value={space}
+                onChange={(e) => {
+                  selectSpace(e.target.value);
+                  filter("");
+                }}
+              >
+                <option value="">全部空间</option>
+                <option value="personal">个人</option>
+                <option value="work">工作</option>
+                <option value="private">待分配 · 仅自己</option>
+              </select>
+              {["", ...new Set(scoped.map((r) => r.category))].map((c) => (
                 <button
                   key={c}
                   className={c === cat ? "on" : ""}
                   onClick={() => filter(c)}
                 >
                   {c || "全部"} ·{" "}
-                  {rows.filter((r) => !c || r.category === c).length}
+                  {scoped.filter((r) => !c || r.category === c).length}
                 </button>
               ))}
               <input
@@ -679,11 +860,14 @@ function Library({ user }: { user: User | null }) {
             <div className="grid">
               {shown.map((r) => (
                 <button className="card" key={r.id} onClick={() => open(r)}>
-                  <span>{r.category}</span>
+                  <span>
+                    {r.space ? spaces[r.space] : "仅自己"} · {r.category}
+                  </span>
                   <h3>{r.title}</h3>
                   <p>{r.content}</p>
                   <footer>
-                    {r.source === "Memora" ? "Yimo" : r.source}　{r.updated_at.slice(0, 10)}
+                    {r.source === "Memora" ? "Yimo" : r.source}　
+                    {r.updated_at.slice(0, 10)}
                   </footer>
                 </button>
               ))}
@@ -711,6 +895,23 @@ function Library({ user }: { user: User | null }) {
               }}
             >
               <h2>{edit.id ? "编辑" : "新建"}记忆</h2>
+              <label>
+                所属空间
+                <select
+                  name="space"
+                  defaultValue={
+                    edit.id
+                      ? edit.space || ""
+                      : space === "private"
+                        ? ""
+                        : space
+                  }
+                >
+                  <option value="">待分配 · 仅自己</option>
+                  <option value="personal">个人 · 个人助手可读写</option>
+                  <option value="work">工作 · 工作助手可读写</option>
+                </select>
+              </label>
               <label>
                 标题
                 <input

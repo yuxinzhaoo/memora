@@ -18,7 +18,11 @@ export const localClient = {
   list: () => request<Memory[]>("/api"),
   save: (entry: unknown) => request<Memory>("/api", "POST", entry),
   forget: (key: unknown) => request<boolean>("/api", "DELETE", key),
-  config: () => request<unknown>("/config"),
+  connections: (input?: unknown) =>
+    request<{
+      items: { id: number; name: string; space: "personal" | "work" }[];
+      config?: unknown;
+    }>("/config", input ? "POST" : "GET", input),
   async insert(rows: unknown[]) {
     for (const row of rows) await localClient.save(row);
   },

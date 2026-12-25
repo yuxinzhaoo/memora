@@ -1,4 +1,4 @@
-[← 返回首页](README.zh-CN.md) · [单机安装](LOCAL.md)
+[← 返回首页](README.zh-CN.md) · [单机安装](LOCAL.md) · [记忆引擎 v2 设计](docs/memory-engine-v2.md)
 
 # 开发和部署自己的 Yimo Web 服务
 
@@ -19,7 +19,7 @@ npm run dev
 
 ## 连接 Supabase
 
-1. 创建专用 Supabase 项目。在 SQL Editor 中执行 [初始化 SQL](supabase/migrations/001_memories.sql) 一次。不要与其他使用相同 authenticated audience 的应用共享此项目。项目中获准访问的 OAuth 客户端可通过数据库 API 操作用户自己的所有记忆。
+1. 创建专用 Supabase 项目。在 SQL Editor 中执行 [初始化 SQL](supabase/migrations/001_memories.sql) 一次。不要与其他使用相同 authenticated audience 的应用共享此项目。上线前依次执行 [002](supabase/migrations/002_yimo_source.sql) 和 [003 空间隔离](supabase/migrations/003_agent_spaces.sql)，已执行的迁移跳过。升级前备份。003 生效后旧连接暂停访问，用户需在「连接助手」分配角色，并在编辑记忆时分配空间。
 2. 复制 [环境变量模板](.env.local.example) 到 `.env.local`。填写项目 URL、Publishable Key 和实际站点根地址（无尾斜杠）。不要放入 service_role 或 secret key。改动后重启开发服务。
 3. 在 Authentication 中启用 Email，配置 Site URL。允许登录回调到站点根路径及 /oauth/consent?authorization_id= 后接授权 ID 的路径，限制到自己的确切域名。登录使用一次性邮件链接，生产前配置 SMTP。
 4. 启用 OAuth Server，Authorization Path 设置为 /oauth/consent，支持动态注册的客户端需要打开 Dynamic Client Registration。使用非对称 JWT 签名密钥。站点的 /.well-known/oauth-protected-resource/mcp 指向当前项目的 /auth/v1。MCP 要求含 client_id 的 Supabase OAuth access token，普通网页登录令牌不能调用此接口。

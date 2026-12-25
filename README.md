@@ -24,9 +24,11 @@ The offline edition serves one user per installation. For fully offline use, you
    https://yimo.dev/mcp
    ```
 
+Choose Personal or Work on consent, or assign an existing client under **连接助手**. Edit the test memory to select the same space. Unassigned records are visible only in the web library.
+
 3. Ask “Use Yimo to look up Meeting notes. How should you format my next summary?” Edit the preference in your browser and ask another connected assistant to check the change.
 
-Each authorized assistant can read, edit, and delete all memories in your account. Only connect clients you trust.
+Each authorized assistant can read, edit, and delete memories in its assigned space. Only connect clients you trust.
 
 ## Common tasks
 

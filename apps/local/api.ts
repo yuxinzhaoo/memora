@@ -14,19 +14,28 @@ export async function dispatch(req: Request, config = false) {
     return new Response(null, { status: 403 });
   const json = (data: unknown, status = 200) =>
     Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
-  if (config)
-    return json({
-      mcpServers: {
-        "yimo-local": {
-          command: process.execPath,
-          args: [process.env.YIMO_STDIO],
-          env: { YIMO_DB: process.env.YIMO_DB },
-        },
-      },
-    });
   const { sqlite } = await import("../../packages/storage/sqlite");
   const store = sqlite(process.env.YIMO_DB);
   try {
+    if (config) {
+      const { items, token } = store.connections(
+        req.method === "POST" ? await req.json() : undefined,
+      );
+      return json({
+        items,
+        config: token
+          ? {
+              mcpServers: {
+                "yimo-local": {
+                  command: process.execPath,
+                  args: [process.env.YIMO_STDIO],
+                  env: { YIMO_DB: process.env.YIMO_DB, YIMO_CONNECTION: token },
+                },
+              },
+            }
+          : undefined,
+      });
+    }
     const core = memoryCore(store, true);
     if (req.method === "GET") return json(await core.list());
     const body = await req.text();

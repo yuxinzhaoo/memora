@@ -18,6 +18,11 @@ test("local STDIO and the UI share legacy SQLite rows and reject stale writes", 
       INSERT INTO memories VALUES(1,'旧记录','hello','其他','MCP',1000,1)`);
   old.close();
   const storage = sqlite(path);
+  const token = storage.connections({
+    action: "create",
+    name: "test",
+    space: "work",
+  }).token!;
   const ui = memoryCore(storage);
   const client = new Client({ name: "test", version: "1" });
   const call = (name: string, args: Record<string, unknown>) =>
@@ -27,13 +32,15 @@ test("local STDIO and the UI share legacy SQLite rows and reject stale writes", 
       new StdioClientTransport({
         command: process.execPath,
         args: ["dist/yimo.cjs"],
-        env: { YIMO_DB: path },
+        env: { YIMO_DB: path, YIMO_CONNECTION: token },
       }),
     );
     assert.deepEqual(
       (await client.listTools()).tools.map((t) => t.name),
       ["recall", "remember", "update_memory", "forget"],
     );
+    assert.doesNotMatch(JSON.stringify(await call("recall", {})), /旧记录/);
+    await ui.save({ ...(await ui.list())[0], space: "work" });
     assert.match(
       JSON.stringify(await call("recall", { query: "HELLO" })),
       /旧记录/,
@@ -42,6 +49,15 @@ test("local STDIO and the UI share legacy SQLite rows and reject stale writes", 
     assert.ok(!(await call("remember", entry)).isError);
     const [created] = await ui.list();
     assert.equal(created.title, entry.title);
+    assert.equal(created.space, "work");
+    storage.connections({ action: "change", id: 1, space: "personal" });
+    assert.doesNotMatch(JSON.stringify(await call("recall", {})), /旧记录/);
+    assert.ok((await call("forget", { id: created.id, version: 1 })).isError);
+    assert.ok(
+      (await call("remember", { ...entry, id: created.id, version: 1 }))
+        .isError,
+    );
+    storage.connections({ action: "change", id: 1, space: "work" });
     const key = { id: created.id, version: created.version };
     await ui.save({ ...key, ...entry, content: "更新" }, "手动编辑");
     assert.ok((await call("update_memory", { ...key, ...entry })).isError);
@@ -51,6 +67,8 @@ test("local STDIO and the UI share legacy SQLite rows and reject stale writes", 
     );
     assert.ok(!(await call("forget", { ...key, version: 3 })).isError);
     assert.equal((await ui.list()).length, 1);
+    storage.connections({ action: "remove", id: 1 });
+    assert.ok((await call("remember", entry)).isError);
     assert.ok((await call("remember", { ...entry, title: " " })).isError);
   } finally {
     await client.close();

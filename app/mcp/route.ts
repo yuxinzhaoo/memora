@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { local, url, key, site } from "../../apps/cloud/config";
 import { handle } from "../../apps/cloud/http";
 async function dispatch(req: Request) {
-  if (local) return new Response(null,{status:404});
+  if (local) return new Response(null, { status: 404 });
   const origin = req.headers.get("origin");
   if (origin && origin !== site) return new Response(null, { status: 403 });
   const token = /^Bearer ([^ ]+)$/i.exec(
@@ -38,6 +38,12 @@ async function dispatch(req: Request) {
   if (req.method === "GET") {
     return new Response(null, { status: 405, headers: { Allow: "POST" } });
   }
+  const { data: space, error } = await db.rpc("agent_space");
+  if (error || !["personal", "work"].includes(space))
+    return Response.json(
+      { error: "请在 Yimo 的「连接助手」中分配角色" },
+      { status: 403 },
+    );
   return handle(req, db);
 }
 

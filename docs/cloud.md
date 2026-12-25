@@ -19,6 +19,8 @@ https://yimo.dev/mcp
 
 Leave bearer tokens and custom headers blank. Save the connection, select **Sign in** if prompted, and authorize with the same Yimo account you used on the web. Repeat for each assistant.
 
+Choose Personal or Work on consent, or assign an existing client under **连接助手**. Edit the test memory to select the same space. Unassigned records are visible only in the web library.
+
 ## Verify shared memory
 
 Ask your assistant:
@@ -77,4 +79,4 @@ If a write conflicts with a newer edit, call `recall` again and review the lates
 
 ## Privacy and access
 
-Each authorized assistant can read, create, change, and delete **all memories in your account**. Only authorize trusted clients. Keep passwords, access tokens, and private keys out of memories. To revoke access, go to **设置 → 已授权应用 → 撤销授权**. Existing access tokens may remain valid until they expire.
+Each authorized assistant can read, create, change, and delete **memories in its assigned space**. Only authorize trusted clients. Keep passwords, access tokens, and private keys out of memories. To revoke access, go to **连接助手 → 撤销授权**. Existing access tokens may remain valid until they expire.

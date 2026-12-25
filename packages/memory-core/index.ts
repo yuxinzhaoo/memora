@@ -16,7 +16,11 @@ export const identity = {
   id: z.union([z.string().uuid(), z.number().int().positive().safe()]),
   version: z.number().int().positive().safe(),
 };
-const record = z.object(fields);
+// Web only. MCP schemas strip any client-supplied space.
+const record = z.object({
+  ...fields,
+  space: z.enum(["personal", "work"]).nullish(),
+});
 const key = z.object(identity);
 export type Key = z.infer<typeof key>;
 export type Entry = z.infer<typeof record>;

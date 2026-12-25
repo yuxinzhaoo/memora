@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Store } from "../../memory-core";
 
-const fields = "id,title,content,category,source,version,updated_at";
+const fields = "id,title,content,category,space,source,version,updated_at";
 
 // Always use the caller's Supabase session. RLS scopes the rows and the
 // database trigger assigns source, timestamps and versions.
@@ -56,7 +56,7 @@ export function transferStore(client: SupabaseClient, owner: string) {
     for (;;) {
       const { data, error } = await client
         .from("memories")
-        .select("title,content,category")
+        .select("title,content,category,space")
         .eq("user_id", owner)
         .order("id")
         .range(rows.length, rows.length + 499);

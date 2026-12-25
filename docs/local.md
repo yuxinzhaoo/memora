@@ -37,11 +37,11 @@ Open [the local UI](http://127.0.0.1:8765/). Back up the data directory before r
 
 ## Connect an assistant
 
-1. Open **连接助手** in the local UI and select **复制配置**. Generate the configuration on the target computer so that the absolute paths match.
-2. In WorkBuddy, merge the generated `yimo-local` entry into the existing `mcpServers` object. In a form-based client like Codex, choose **STDIO** and copy the command, arguments and `YIMO_DB` environment variable into the corresponding fields. Omit the `ui` argument. Port 8765 only serves the browser UI.
+1. Open **连接助手** in the local UI and create a separate named connection for each assistant. Choose Personal or Work, assign your test memory to that space and select **复制配置**. Generate the configuration on the target computer so that the absolute paths match.
+2. In WorkBuddy, merge the generated `yimo-local` entry into the existing `mcpServers` object. In a form-based client like Codex, choose **STDIO** and copy the command, arguments and both `YIMO_DB` and `YIMO_CONNECTION` environment variables into the corresponding fields. Omit the `ui` argument. Port 8765 only serves the browser UI.
 3. Save and reconnect. Ask the assistant to use `yimo-local` to recall your test memory by title. The assistant starts its own process and can keep working after you close the UI server.
 
-Only connect trusted clients. Each one can read, modify and delete all local records.
+Only connect trusted clients. Stop older processes and replace legacy configs. The new MCP limits access to one space. Direct access to the local owner UI or SQLite file still exposes both spaces.
 
 ## Transfer and backup
 

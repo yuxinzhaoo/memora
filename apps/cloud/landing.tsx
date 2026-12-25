@@ -118,7 +118,7 @@ export default function Landing({ children, signedIn = false }: { children?: Rea
           </div>
           <div>
             <h3>管理访问权限</h3>
-            获授权的助手可以读写和删除全部记忆。你可以在设置中查看或撤销授权。
+            助手只能读写和删除所选空间的记忆。可在「连接助手」修改角色或撤销授权。
           </div>
         </div>
       </main>
