@@ -445,43 +445,66 @@ export default function Yimo({ home = false }: { home?: boolean }) {
   }
   if (aid)
     return (
-      <section className="auth">
+      <section className="auth consent">
         <b>✳ Yimo</b>
         {details && details.user.id === user?.id ? (
           <>
             <h2>{details.client.name} 请求访问记忆库</h2>
-            {user.email}
-            <pre>{details.redirect_uri}</pre>
-            <Roles value={role} choose={chooseRole} disabled={authorizing} />
-            选择角色后，此应用可读取、新建、修改和删除对应空间的记忆。同一客户端的已有连接也使用此角色。请核对回调地址，仅授权可信应用。
-            <p>请求范围 {details.scope}</p>
-            {(["denyAuthorization", "approveAuthorization"] as const).map(
-              (op, i) => (
-                <button
-                  key={op}
-                  disabled={authorizing || (!!i && !role)}
-                  className={i ? "on" : ""}
-                  onClick={async () => {
-                    setAuthorizing(true);
-                    try {
-                      const { data, error } = await db!.auth.oauth[op](aid, {
-                        skipBrowserRedirect: true,
-                      });
-                      if (error || !data) throw error;
-                      if (i) await assign(user.id, details.client.id, role!);
-                      location.assign(data.redirect_url);
-                    } catch {
-                      notify(
-                        "连接未完成，请在「连接助手」检查角色和授权后重试。",
-                      );
-                      setAuthorizing(false);
-                    }
-                  }}
-                >
-                  {i ? "允许访问" : "拒绝"}
-                </button>
-              ),
-            )}
+            <small>{user.email}</small>
+            <fieldset disabled={authorizing}>
+              <legend>允许访问哪个记忆空间？</legend>
+              {(["personal", "work"] as const).map((space) => (
+                <label key={space}>
+                  <input
+                    type="radio"
+                    name="memory-space"
+                    checked={role === space}
+                    onChange={() => chooseRole(space)}
+                  />
+                  <span>
+                    <strong>{spaces[space]}记忆</strong>
+                    <small>{space === "personal" ? "生活、兴趣、个人偏好" : "项目、任务、工作习惯"}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <p>此应用可读取、新建、修改和删除所选空间的记忆，无法访问另一个空间。{details.scope === "email" && "它还会获得你的邮箱地址。"}你可以在「连接助手」中更改或撤销授权。</p>
+            <small>同一应用的已有连接也会使用这个空间。请只授权给你信任的应用。</small>
+            <details>
+              <summary>查看授权详情</summary>
+              授权后返回以下地址
+              <pre>{details.redirect_uri}</pre>
+              请求的账号权限：{details.scope === "email" ? "邮箱地址（email）" : details.scope}
+            </details>
+            <div className="consent-actions">
+              {(["denyAuthorization", "approveAuthorization"] as const).map(
+                (op, i) => (
+                  <button
+                    key={op}
+                    disabled={authorizing || (!!i && !role)}
+                    className={i ? "on" : ""}
+                    onClick={async () => {
+                      setAuthorizing(true);
+                      try {
+                        const { data, error } = await db!.auth.oauth[op](aid, {
+                          skipBrowserRedirect: true,
+                        });
+                        if (error || !data) throw error;
+                        if (i) await assign(user.id, details.client.id, role!);
+                        location.assign(data.redirect_url);
+                      } catch {
+                        notify(
+                          "连接未完成，请在「连接助手」检查角色和授权后重试。",
+                        );
+                        setAuthorizing(false);
+                      }
+                    }}
+                  >
+                    {!i ? "拒绝" : role ? `允许访问${spaces[role]}记忆` : "请先选择记忆空间"}
+                  </button>
+                ),
+              )}
+            </div>
           </>
         ) : (
           !msg && "正在核对授权请求…"

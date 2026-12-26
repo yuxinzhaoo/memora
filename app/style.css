@@ -314,3 +314,52 @@ summary {
 .roles button { margin: 0; }
 select { font: inherit; color: inherit; background: white; padding: 10px; border: 1px solid #dad8ee; border-radius: 12px; max-width: 100%; }
 dialog select { display: block; width: 100%; margin: 8px 0; }
+
+.auth.consent {
+  width: min(520px, 93%);
+  margin: 5vh auto;
+  padding: clamp(18px, 5vw, 30px);
+  overflow-wrap: anywhere;
+}
+.consent h2 { margin: 16px 0 2px; line-height: 1.4; }
+.consent small { display: block; color: #65627b; font-size: 13px; }
+.consent fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 10px;
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 24px 0 16px;
+}
+.consent legend { padding: 0 0 10px; font-weight: 600; }
+.consent label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  border: 1px solid #deddeb;
+  border-radius: 14px;
+  padding: 14px 12px;
+  cursor: pointer;
+}
+.consent input { margin: 0; accent-color: #5946cd; }
+.consent label:hover { border-color: #998ee6; }
+.consent label:has(:checked) {
+  background: #f4f2ff;
+  border-color: #6252d9;
+  color: #4837af;
+}
+.consent p, .consent details { font-size: 14px; margin: 12px 0; }
+.consent-actions {
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid #e9e8f1;
+  padding-top: 18px;
+}
+.consent-actions button { margin: 0; }
+.consent-actions .on { flex: 1; font-weight: 600; }
+.consent-actions button:disabled {
+  background: #eeedf4;
+  color: #69667c;
+  cursor: not-allowed;
+}
