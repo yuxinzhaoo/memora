@@ -194,8 +194,7 @@ function Connections({ user }: { user: User | null }) {
         <>
           <h3>添加本机助手</h3>
           <p>
-            旧版 STDIO
-            连接请重新生成配置。每个助手使用独立配置，请勿分享连接凭据。
+            填写助手名称，选择角色来指定它能访问的空间。每个助手单独生成一份配置，请勿分享。
           </p>
           <form
             onSubmit={(event) => {
@@ -220,6 +219,7 @@ function Connections({ user }: { user: User | null }) {
           </form>
           {config && (
             <>
+              <p>打开助手的 MCP 设置，添加本地服务（STDIO）。</p>
               <pre>{config}</pre>
               <button
                 onClick={() =>
@@ -228,6 +228,12 @@ function Connections({ user }: { user: User | null }) {
               >
                 复制配置
               </button>
+              <details>
+                <summary>配置填在哪里？</summary>
+                <p>旧版 STDIO 连接请重新生成配置。如果是表单，分别填写命令、参数和两个环境变量 YIMO_DB、YIMO_CONNECTION。</p>
+                <p>如果是 JSON，把 yimo-local 这一项加到已有的 mcpServers 里。</p>
+              </details>
+              <p>保存并重新连接，然后问助手「用 yimo-local 查一下我的记忆」。</p>
             </>
           )}
         </>
@@ -247,17 +253,10 @@ function Connect() {
   ).replaceAll("Yimo", local ? "yimo-local" : "Yimo");
   return (
     <section>
-      <h2>连接说明</h2>
-      {local ? (
+      {!local && (
         <>
-          <p>
-            选择 STDIO，将 yimo-local 合并到助手已有的 mcpServers
-            配置。只连接可信助手，它能读写和删除所选空间的记忆。
-          </p>
-        </>
-      ) : (
-        <>
-          在支持 OAuth 的助手中添加远程 MCP 地址，使用浏览器授权。
+          <h2>连接新助手</h2>
+          <p>1. 在助手的 MCP 设置中，添加远程服务器，粘贴下面的地址。</p>
           <pre>{site}/mcp</pre>
           <button
             onClick={async () => {
@@ -265,10 +264,12 @@ function Connect() {
               copy("地址");
             }}
           >
-            复制地址
+            {copied === "地址" ? "地址已复制" : "复制地址"}
           </button>
+          <p>2. 选择 OAuth，在浏览器里选择角色并授权。只授权给你信任的助手，它能读写和删除对应空间的记忆。</p>
+          <p>3. 回到助手，试着问「用 Yimo 查一下我的记忆」。</p>
           <details>
-            <summary>在 Codex 中连接</summary>
+            <summary>用 Codex 命令行连接</summary>
             <pre>codex mcp add yimo --url {site}/mcp</pre>
             <p>
               在终端运行命令并完成浏览器授权。如果没有弹出授权页，运行{" "}
@@ -277,30 +278,31 @@ function Connect() {
           </details>
         </>
       )}
-      <h3>选择调用方式</h3>
-      {["手动", "自动"].map((s, i) => (
+      <details>
+        <summary>可选：设置助手什么时候使用记忆</summary>
+        {["我说了才用", "每轮自动用"].map((s, i) => (
+          <button
+            key={s}
+            className={auto === !!i ? "on" : ""}
+            onClick={() => {
+              set(!!i);
+              copy("");
+            }}
+          >
+            {s}
+          </button>
+        ))}
+        <p>选好后，把下方指令粘贴到助手的系统指令中才会生效。执行效果取决于助手。</p>
+        <pre>{prompt}</pre>
         <button
-          key={s}
-          className={auto === !!i ? "on" : ""}
-          onClick={() => {
-            set(!!i);
-            copy("");
+          onClick={async () => {
+            await navigator.clipboard.writeText(prompt);
+            copy("指令");
           }}
         >
-          {s}
+          复制指令
         </button>
-      ))}
-      <p>复制下方内容到助手的系统指令。实际执行取决于助手。</p>
-      <pre>{prompt}</pre>
-      <button
-        onClick={async () => {
-          await navigator.clipboard.writeText(prompt);
-          copy("指令");
-        }}
-      >
-        复制指令
-      </button>{" "}
-      {copied && copied + "已复制"}
+      </details>
     </section>
   );
 }
@@ -719,8 +721,9 @@ function Library({ user }: { user: User | null }) {
         {error && !edit && <p role="alert">{error}</p>}
         {tab === 1 ? (
           <>
+            {!local && <Connect />}
             {(local || user) && <Connections user={user} />}
-            <Connect />
+            {local && <Connect />}
           </>
         ) : tab === 2 ? (
           <section>
